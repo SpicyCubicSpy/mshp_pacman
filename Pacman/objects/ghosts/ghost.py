@@ -19,7 +19,7 @@ class Ghost:
     def __init__(self, x, y, width=28, height=28, speed=1.0, color=colors.WHITE):
         self.x = x
         self.y = y
-        self.rec = pyray.Rectangle(x - 14, y + 14, width, height)
+        self.rec = pyray.Rectangle(x - width//2, y + height//2, width, height)
         self.width = width
         self.height = height
         self.speed = speed
@@ -31,6 +31,7 @@ class Ghost:
         self.glob_it = -1
         self.arr_route = list()
         self.start = [x, y]
+        self.arr_textur = list()
 
     def reset(self):
         self.x = self.start[0]
@@ -45,10 +46,10 @@ class Ghost:
     def logic(self, pacman):
         if self.len <= 0 and self.it == self.glob_it:
             r = take_num(self)
-            print(r)
+            #print(r)
             arr = route.routes[take_num(self)]
             t = random.randint(0, len(arr) - 1)
-            print(r, t)
+            #print(r, t)
             self.arr_route = arr[t]
             self.glob_it = len(arr[t])
             self.it = 0
@@ -58,15 +59,19 @@ class Ghost:
                 case 'r':
                     self.vect_x = self.speed
                     self.vect_y = 0
+                    self.texture = self.arr_textur[0]
                 case 'l':
                     self.vect_x = self.speed * (-1)
                     self.vect_y = 0
+                    self.texture = self.arr_textur[1]
                 case 'd':
                     self.vect_x = 0
                     self.vect_y = self.speed
+                    self.texture = self.arr_textur[2]
                 case 'u':
                     self.vect_x = 0
                     self.vect_y = self.speed * (-1)
+                    self.texture = self.arr_textur[3]
             self.it += 2
         if take_num(self) == 200 and self.y < 600 and self.vect_x > 0:
             self.x -= 504
@@ -76,7 +81,8 @@ class Ghost:
             pass
 
     def draw(self):
-        pyray.draw_rectangle(int(self.x), int(self.y), self.width, self.height, self.color)
+        pyray.draw_texture(self.texture, int(self.rec.x) + self.width // 2, int(self.rec.y) - self.width // 2,
+                           colors.WHITE)
 
     def step(self, pacman):
         self.logic(pacman)
@@ -110,8 +116,15 @@ class PinkyGhost(Ghost):
 
 
 class InkyGhost(Ghost):
-    def __init__(self, x, y, width=27, height=27, speed=1.25):
+    def __init__(self, x, y, width=28, height=28, speed=1.25):
         super().__init__(x, y, width, height, speed, colors.SKYBLUE)
+        for i in range(4):
+            filename = f'pictures/inky_ghost_{i}.png'
+            image = pyray.load_image(filename)
+            texture = pyray.load_texture_from_image(image)
+            self.arr_textur.append(texture)
+        self.texture = self.arr_textur[2]
+        self.rec_draw = pyray.Rectangle(x, y, self.texture.width, self.texture.height)
 
 
 class ClydeGhost(Ghost):
