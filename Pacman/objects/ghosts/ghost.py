@@ -1,0 +1,119 @@
+import pyray
+import random
+from raylib import colors
+from objects.images.routs import *
+
+route = Routes()
+
+
+def take_num(person):
+    start_coordinate = [65, 86]
+
+    number_cell_y_person = int(int((person.rec.x + - (person.rec.x % 28)) - start_coordinate[0]) // 28 + 1)
+    number_cell_x_person = int(int((person.rec.y + - (person.rec.y % 28)) - start_coordinate[1]) // 28 + 1)
+
+    return (number_cell_y_person + 1) * (number_cell_x_person + 1)
+
+
+class Ghost:
+    def __init__(self, x, y, width=28, height=28, speed=1.0, color=colors.WHITE):
+        self.x = x
+        self.y = y
+        self.rec = pyray.Rectangle(x - 14, y + 14, width, height)
+        self.width = width
+        self.height = height
+        self.speed = speed
+        self.vect_x = 0
+        self.vect_y = self.speed
+        self.color = color
+        self.len = 0
+        self.it = -1
+        self.glob_it = -1
+        self.arr_route = list()
+        self.start = [x, y]
+
+    def reset(self):
+        self.x = self.start[0]
+        self.y = self.start[1]
+        self.rec = pyray.Rectangle(self.x - 14, self.y + 14, self.width, self.height)
+        self.len = 0
+        self.it = -1
+        self.glob_it = -1
+        self.vect_x = 0
+        self.vect_y = self.speed
+
+    def logic(self, pacman):
+        if self.len <= 0 and self.it == self.glob_it:
+            r = take_num(self)
+            print(r)
+            arr = route.routes[take_num(self)]
+            t = random.randint(0, len(arr) - 1)
+            print(r, t)
+            self.arr_route = arr[t]
+            self.glob_it = len(arr[t])
+            self.it = 0
+        if self.len <= 0:
+            self.len = 28 * self.arr_route[self.it]
+            match self.arr_route[self.it + 1]:
+                case 'r':
+                    self.vect_x = self.speed
+                    self.vect_y = 0
+                case 'l':
+                    self.vect_x = self.speed * (-1)
+                    self.vect_y = 0
+                case 'd':
+                    self.vect_x = 0
+                    self.vect_y = self.speed
+                case 'u':
+                    self.vect_x = 0
+                    self.vect_y = self.speed * (-1)
+            self.it += 2
+        if take_num(self) == 200 and self.y < 600 and self.vect_x > 0:
+            self.x -= 504
+        if take_num(self) == 20 and self.y > 282 and self.vect_x < 0:
+            self.x += 504
+        if pyray.check_collision_recs(self.rec, pacman.rec):
+            pass
+
+    def draw(self):
+        pyray.draw_rectangle(int(self.x), int(self.y), self.width, self.height, self.color)
+
+    def step(self, pacman):
+        self.logic(pacman)
+        self.x += self.vect_x
+        self.y += self.vect_y
+        self.len -= abs(self.vect_x + self.vect_y)
+        self.rec = pyray.Rectangle(self.x - 14, self.y + 14, self.width, self.height)
+        if self.len < 0:
+            if self.vect_x == 0:
+                if self.vect_y < 0:
+                    self.y -= self.len
+                else:
+                    self.y += self.len
+            else:
+                if self.vect_x < 0:
+                    self.x -= self.len
+                else:
+                    self.x += self.len
+
+        self.draw()
+
+
+class BlinkyGhost(Ghost):
+    def __init__(self, x, y, width=25, height=25, speed=1.25):
+        super().__init__(x, y, width, height, speed, colors.RED)
+
+
+class PinkyGhost(Ghost):
+    def __init__(self, x, y, width=25, height=25, speed=1.25):
+        super().__init__(x, y, width, height, speed, colors.PINK)
+
+
+class InkyGhost(Ghost):
+    def __init__(self, x, y, width=27, height=27, speed=1.25):
+        super().__init__(x, y, width, height, speed, colors.SKYBLUE)
+
+
+class ClydeGhost(Ghost):
+    def __init__(self, x, y, width=25, height=25, speed=1.25):
+        super().__init__(x, y, width, height, speed, colors.ORANGE)
