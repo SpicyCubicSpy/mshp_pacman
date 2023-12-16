@@ -11,12 +11,15 @@ class Cherry:
         self.color = colors.RED
         self.rad = 7
         self.status = True
-        self.rec = pyray.Rectangle(x, y, 14, 14)
+
         self.last_motion = datetime.datetime.now()
         self.tdelta_act = datetime.timedelta(seconds=5)
         self.tdelta_inact = datetime.timedelta(seconds=3)
         self.start = [x, y]
-
+        filename = 'pictures/cherry.jpg'
+        image = pyray.load_image(filename)
+        self.texture = pyray.load_texture_from_image(image)
+        self.rec = pyray.Rectangle(x, y, self.texture.width, self.texture.height)
     def reset(self):
         self.x = self.start[0]
         self.y = self.start[1]
@@ -52,7 +55,7 @@ class Cherry:
 
     def draw(self):
         if self.displays:
-            pyray.draw_circle(self.x, self.y, self.rad, self.color)
+            pyray.draw_texture(self.texture, int(self.rec.x), int(self.rec.y), colors.WHITE)
         else:
             pass
 

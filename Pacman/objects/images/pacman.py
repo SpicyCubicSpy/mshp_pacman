@@ -1,17 +1,39 @@
 import pyray
 import raylib
+import datetime
 from raylib import colors
-#from logic.collision import *
+
+
+# from logic.collision import *
 
 
 class Pacman:
     def __init__(self, x, y, width, height, speed):
         self.rec = pyray.Rectangle(x, y, width, height)
         self.speed = speed
+        self.width = width
+        self.height = height
 
         self.color = colors.YELLOW
 
         self.starting_parameters = {"coordinates": [x, y], "shift": speed}
+
+        self.arr_textur = list()
+        self.condition = 0
+        self.condition_buf = 0
+        self.last_motion = datetime.datetime.now()
+        self.tdelta_act = datetime.timedelta(milliseconds=50)
+        self.rotation = 90
+        for i in range(3):
+            tmp = list()
+            for j in range(4):
+                filename = f'pictures/pacman_{i}_{j}.png'
+                image = pyray.load_image(filename)
+                texture = pyray.load_texture_from_image(image)
+                tmp.append(texture)
+            self.arr_textur.append(tmp)
+        self.texture = self.arr_textur[2][3]
+        self.rec_draw = pyray.Rectangle(x, y, self.texture.width, self.texture.height)
 
     def reset(self):
         self.rec.x = self.starting_parameters["coordinates"][0]
@@ -20,7 +42,22 @@ class Pacman:
         self.speed = self.starting_parameters["shift"]
 
     def draw(self):
-        pyray.draw_rectangle(int(self.rec.x), int(self.rec.y), int(self.rec.width), int(self.rec.height), self.color)
+        pyray.draw_texture(self.texture, int(self.rec.x), int(self.rec.y),
+                           colors.WHITE)
+
+    def change_condition(self, vect):
+        now = datetime.datetime.now()
+        if self.condition == 0:
+            self.condition_buf = 1
+        elif self.condition == 2:
+            self.condition_buf = -1
+        if now - self.last_motion > self.tdelta_act:
+            self.condition += self.condition_buf
+            self.last_motion = datetime.datetime.now()
+        else:
+            pass
+        self.texture = self.arr_textur[self.condition][vect]
+        print(self.condition, vect)
 
     def horizontal_move(self, oriental=1):
         self.rec.x += self.speed * oriental
@@ -52,7 +89,8 @@ class Pacman:
         for i in range(21):
             for j in range(21):
                 if seeds[i][j] != 0:
-                    center = pyray.Vector2(seeds[i][j].rec.x + seeds[i][j].radius, seeds[i][j].rec.y + seeds[i][j].radius)
+                    center = pyray.Vector2(seeds[i][j].rec.x + seeds[i][j].radius,
+                                           seeds[i][j].rec.y + seeds[i][j].radius)
 
                     if pyray.check_collision_circle_rec(center, seeds[i][j].radius, self.rec) and seeds[i][j].status:
                         score.add(seeds[i][j].weight)
@@ -67,31 +105,32 @@ class Pacman:
             case 87:
                 if self.collision(field, 1):
                     return
+                self.change_condition(3)
 
                 self.vertical_move(-1)
-
                 self.collide_with_seeds(seeds, score)
 
             case 83:
                 if self.collision(field, 0):
                     return
 
+                self.change_condition(2)
                 self.vertical_move()
-
                 self.collide_with_seeds(seeds, score)
 
             case 65:
                 if self.collision(field, 3):
                     return
+                self.change_condition(1)
 
                 self.horizontal_move(-1)
-
                 self.collide_with_seeds(seeds, score)
 
             case 68:
                 if self.collision(field, 2):
                     return
 
-                self.horizontal_move()
+                self.change_condition(0)
 
+                self.horizontal_move()
                 self.collide_with_seeds(seeds, score)

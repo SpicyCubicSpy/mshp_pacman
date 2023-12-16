@@ -7,7 +7,7 @@ class Settings:
         self.pacman_size = 24
         self.pacman_speed = 1
 
-        self.coordinates_cherry = [362, 519]
+        self.coordinates_cherry = [348, 507]
 
         self.start_coordinates_text_score = [25, 0]
 
