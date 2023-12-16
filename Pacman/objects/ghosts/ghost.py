@@ -125,7 +125,7 @@ class ClydeGhost(Ghost):
     def __init__(self, x, y, width=28, height=28, speed=1.25):
         super().__init__(x, y, width, height, speed, colors.ORANGE)
         for i in range(4):
-            filename = f'pictures/inky_ghost_{i}.png'
+            filename = f'pictures/blinkyghost_{i}.png'
             image = pyray.load_image(filename)
             texture = pyray.load_texture_from_image(image)
             self.arr_textur.append(texture)
