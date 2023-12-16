@@ -14,8 +14,9 @@ from scenes.achievement import *
 import pyray
 
 
-def game_scene_on_activate(pacman, ghost, life_count, score, cherry):
-    ghost.reset()
+def game_scene_on_activate(pacman, ghosts, life_count, score, cherry):
+    for i in ghosts:
+        ghosts.reset()
     pacman.reset()
     cherry.reset()
     life_count.count_life = 3
@@ -88,13 +89,14 @@ def achievements_scene_process_event(scene_changed, scene_index):
     return scene_changed, scene_index
 
 
-def game_scene_process_draw(field_draw, game_scene, pacman, ghost, score_draw, count_points, cherry):
+def game_scene_process_draw(field_draw, game_scene, pacman, ghosts, score_draw, count_points, cherry):
     field_draw.draw()
     game_scene.draw_seeds()
     cherry.draw()
 
     pacman.draw()
-    ghost.draw()
+    for ghost in ghosts:
+        ghost.draw()
 
     score_draw.draw(count_points)
 
@@ -164,7 +166,9 @@ def main():
     cherry.activate()
 
     # призрак
-    ghost = InkyGhost(345, 282)
+    ghosts =list(2)
+    ghosts[0] = InkyGhost(345, 282)
+    ghosts[1] = ClydeGhost(345, 282)
 
     active_key = 0
 
@@ -197,7 +201,7 @@ def main():
         if scene_changed:
             scene_changed = False
 
-            game_scene_on_activate(pacman, ghost, life_count, score, cherry)
+            game_scene_on_activate(pacman, ghosts, life_count, score, cherry)
 
         if not scene_changed:
             if scene_index == 0:
@@ -213,13 +217,13 @@ def main():
 
         if not scene_changed:
             if scene_index == 1:
-                ghost.step(pacman)
-
-                if pyray.check_collision_recs(ghost.rec, pacman.rec):  # призрак и пакмен
-                    life_count.remove()
-                    pacman.reset()
-                    ghost.reset()
-                    sound.play_death()
+                for ghost in ghosts:
+                    ghost.step(pacman)
+                    if pyray.check_collision_recs(ghost.rec, pacman.rec):  # призрак и пакмен
+                        life_count.remove()
+                        pacman.reset()
+                        ghost.reset()
+                        sound.play_death()
                 if pyray.check_collision_recs(cherry.rec, pacman.rec) and cherry.displays:
                     sound.play_cherry()
                 if pacman_and_seed(pacman, game_scene.seeds, sound):
@@ -236,7 +240,7 @@ def main():
             if scene_index == 0:
                 pyray.draw_text("PAC-MAN", 213, 100, 60, pyray.WHITE)
             elif scene_index == 1:
-                game_scene_process_draw(field_draw, game_scene, pacman, ghost, score_draw, score.count_points, cherry)
+                game_scene_process_draw(field_draw, game_scene, pacman, ghosts, score_draw, score.count_points, cherry)
                 life_draw.draw(life_count.count_life)
             elif scene_index == 2:
                 win_draw(sound)
