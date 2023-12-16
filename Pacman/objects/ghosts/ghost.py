@@ -71,10 +71,6 @@ class Ghost:
                     self.vect_y = self.speed * (-1)
                     self.texture = self.arr_textur[3]
             self.it += 2
-        if take_num(self) == 200 and self.y < 600 and self.vect_x > 0:
-            self.x -= 504
-        if take_num(self) == 20 and self.y > 282 and self.vect_x < 0:
-            self.x += 504
         if pyray.check_collision_recs(self.rec, pacman.rec):
             pass
 
