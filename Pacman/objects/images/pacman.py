@@ -1,10 +1,6 @@
 import pyray
-import raylib
 import datetime
 from raylib import colors
-
-
-# from logic.collision import *
 
 
 class Pacman:
@@ -57,7 +53,6 @@ class Pacman:
         else:
             pass
         self.texture = self.arr_textur[self.condition][vect]
-        print(self.condition, vect)
 
     def horizontal_move(self, oriental=1):
         self.rec.x += self.speed * oriental
@@ -66,7 +61,7 @@ class Pacman:
         self.rec.y += self.speed * oriental
 
     def collision(self, field, move):
-        size = 24
+        size = 22
         rec = 0
 
         if move == 0:
@@ -108,7 +103,7 @@ class Pacman:
                 self.change_condition(3)
 
                 self.vertical_move(-1)
-                self.collide_with_seeds(seeds, score)
+                return self.collide_with_seeds(seeds, score)
 
             case 83:
                 if self.collision(field, 0):
@@ -116,15 +111,19 @@ class Pacman:
 
                 self.change_condition(2)
                 self.vertical_move()
-                self.collide_with_seeds(seeds, score)
+                return self.collide_with_seeds(seeds, score)
 
             case 65:
                 if self.collision(field, 3):
                     return
+
                 self.change_condition(1)
 
+                if pyray.check_collision_recs(self.rec, field[9][0].rec):
+                    self.rec.x += (20 * 28)
+
                 self.horizontal_move(-1)
-                self.collide_with_seeds(seeds, score)
+                return self.collide_with_seeds(seeds, score)
 
             case 68:
                 if self.collision(field, 2):
@@ -132,5 +131,8 @@ class Pacman:
 
                 self.change_condition(0)
 
+                if pyray.check_collision_recs(self.rec, field[9][20].rec):
+                    self.rec.x -= (20 * 28)
+
                 self.horizontal_move()
-                self.collide_with_seeds(seeds, score)
+                return self.collide_with_seeds(seeds, score)

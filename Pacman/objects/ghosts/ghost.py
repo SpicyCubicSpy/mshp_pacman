@@ -46,10 +46,8 @@ class Ghost:
     def logic(self, pacman):
         if self.len <= 0 and self.it == self.glob_it:
             r = take_num(self)
-            #print(r)
             arr = route.routes[take_num(self)]
             t = random.randint(0, len(arr) - 1)
-            #print(r, t)
             self.arr_route = arr[t]
             self.glob_it = len(arr[t])
             self.it = 0

@@ -1,0 +1,3 @@
+Win Get_all_seeds_and_cherry
+Absolut_win Get_all_seeds_and_cherry_and_save_all_live
+Lose Just_lose

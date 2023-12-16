@@ -11,7 +11,6 @@ class LifeDrawer:
         for i in range(self.count_life):
             self.life.append([self.texture, 25 + 50 * i, 680,pyray.WHITE])
 
-
     def draw(self, count_life=3):
         self.count_life = count_life
         for i in range(self.count_life):
