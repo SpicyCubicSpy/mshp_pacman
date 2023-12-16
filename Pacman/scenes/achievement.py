@@ -6,7 +6,7 @@ class Achievement:
         self.name = ''
         self.description = ''
 
-        with (open("scenes\\achievements_status.txt", "r") as file):
+        with (open("scenes/achievements_status.txt", "r") as file):
             self.file = file.readlines()
 
             line = list(self.file[self.index].split())

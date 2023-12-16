@@ -15,8 +15,8 @@ import pyray
 
 
 def game_scene_on_activate(pacman, ghosts, life_count, score, cherry):
-    for i in ghosts:
-        ghosts.reset()
+    for ghost in ghosts:
+        ghost.reset()
     pacman.reset()
     cherry.reset()
     life_count.count_life = 3
@@ -166,9 +166,9 @@ def main():
     cherry.activate()
 
     # призрак
-    ghosts =list(2)
-    ghosts[0] = InkyGhost(345, 282)
-    ghosts[1] = ClydeGhost(345, 282)
+    ghosts = list()
+    ghosts.append(InkyGhost(345, 282))
+    ghosts.append(ClydeGhost(345, 282))
 
     active_key = 0
 
