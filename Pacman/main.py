@@ -222,7 +222,8 @@ def main():
                     if pyray.check_collision_recs(ghost.rec, pacman.rec):  # призрак и пакмен
                         life_count.remove()
                         pacman.reset()
-                        ghost.reset()
+                        for gh in ghosts:
+                            gh.reset()
                         sound.play_death()
                 if pyray.check_collision_recs(cherry.rec, pacman.rec) and cherry.displays:
                     sound.play_cherry()
@@ -245,6 +246,7 @@ def main():
             elif scene_index == 2:
                 win_draw(sound)
             elif scene_index == 3:
+                sound.play_lose()
                 game_over_draw()
             elif scene_index == 4:
                 achievements_draw(achievements)
